@@ -4,6 +4,15 @@
 [![Deploy dev](https://github.com/bunyamin-polat/slipway/actions/workflows/deploy-dev.yml/badge.svg)](https://github.com/bunyamin-polat/slipway/actions/workflows/deploy-dev.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
+![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900?style=for-the-badge&logo=awslambda&logoColor=white)
+![Amazon S3](https://img.shields.io/badge/Amazon%20S3-569A31?style=for-the-badge&logo=amazons3&logoColor=white)
+![CloudFront](https://img.shields.io/badge/CloudFront-8C4FFF?style=for-the-badge&logo=amazoncloudfront&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+
 **A deployment blueprint that puts a containerised FastAPI app on AWS — with response
 streaming, infrastructure as code, and a pipeline that redeploys on merge.**
 
@@ -17,6 +26,10 @@ uv run python scripts/destroy.py dev    # → nothing left
 Measured, not claimed: **42 seconds** from that command to a working URL, **22 seconds**
 to remove every trace, **1 minute 22 seconds** from a merge on `main` to the new version
 being live.
+
+**Local before cloud:** run `uv run python scripts/run_local.py` and its local smoke path before
+`deploy.py`. The cloud command operates the same known-good image; it is never the first place an
+adopter discovers that the container contract is wrong.
 
 ---
 
