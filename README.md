@@ -97,28 +97,27 @@ environments:
   prod:
     cdn: true
     log_retention_days: 30
-    alert_emails: ["you@example.com"]
+    alert_emails: ['you@example.com']
 ```
 
-Your application has to provide exactly two things: an HTTP server on `$PORT`, and a
-`/healthz` that returns 200. That is the entire contract.
+Your application has to provide exactly two things: an HTTP server on `$PORT`, and a `/healthz` that returns 200. That is the entire contract.
 
 ## What is in the box
 
-| Terraform module | What it gives you |
-| --- | --- |
-| `budget` | Account budget with email alerts. Applied **before** anything billable. |
-| `lambda_container` | Container on Lambda, Function URL, response streaming, log group with retention, IAM scoped to that one log group |
-| `apprunner_service` | The always-warm alternative, same image, autoscaling capped |
-| `static_site` | Private S3 + CloudFront + OAC, one hostname for page and API, streaming-safe cache behaviour |
-| `observability` | Three alarms and a dashboard, including cold starts charted from the logs |
+| Terraform module    | What it gives you                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `budget`            | Account budget with email alerts. Applied **before** anything billable.                                           |
+| `lambda_container`  | Container on Lambda, Function URL, response streaming, log group with retention, IAM scoped to that one log group |
+| `apprunner_service` | The always-warm alternative, same image, autoscaling capped                                                       |
+| `static_site`       | Private S3 + CloudFront + OAC, one hostname for page and API, streaming-safe cache behaviour                      |
+| `observability`     | Three alarms and a dashboard, including cold starts charted from the logs                                         |
 
-| Script | What it does |
-| --- | --- |
-| `deploy.py` | build → push → apply → sync static → invalidate → print the URL |
-| `destroy.py` | tear down, then **ask AWS** whether it really went |
-| `smoke.py` | health, page, and streaming — measured by arrival time, not status code |
-| `run_local.py` | the same image, locally, under the same environment contract |
+| Script         | What it does                                                            |
+| -------------- | ----------------------------------------------------------------------- |
+| `deploy.py`    | build → push → apply → sync static → invalidate → print the URL         |
+| `destroy.py`   | tear down, then **ask AWS** whether it really went                      |
+| `smoke.py`     | health, page, and streaming — measured by arrival time, not status code |
+| `run_local.py` | the same image, locally, under the same environment contract            |
 
 Stacks are numbered by the order they are applied: `00_bootstrap` once per account
 (budget, state bucket, ECR, the GitHub OIDC role), `20_app` once per environment as a
@@ -126,12 +125,12 @@ Terraform workspace.
 
 ## The pipeline
 
-| Workflow | Trigger | What it does |
-| --- | --- | --- |
-| `ci.yml` | every push and PR | ruff, pytest, tflint, image build — **no AWS credentials at all** |
-| `plan.yml` | pull request | posts `terraform plan` as a comment, updating it in place |
-| `deploy-dev.yml` | merge to `main` | deploys, then gates on the smoke test |
-| `promote.yml` | manual | promotes an **existing image tag** to prod behind an approval gate |
+| Workflow         | Trigger           | What it does                                                       |
+| ---------------- | ----------------- | ------------------------------------------------------------------ |
+| `ci.yml`         | every push and PR | ruff, pytest, tflint, image build — **no AWS credentials at all**  |
+| `plan.yml`       | pull request      | posts `terraform plan` as a comment, updating it in place          |
+| `deploy-dev.yml` | merge to `main`   | deploys, then gates on the smoke test                              |
+| `promote.yml`    | manual            | promotes an **existing image tag** to prod behind an approval gate |
 
 `promote.yml` never rebuilds. The artifact tested in dev is the artifact that reaches
 prod, which is the reason images are tagged with a commit SHA — and why a rollback is
@@ -145,24 +144,24 @@ named environments.
 
 All numbers from `us-east-1`, observed from Türkiye, on the example app.
 
-| | |
-| --- | --- |
-| Merge on `main` → live | **1 m 22 s** |
-| `deploy.py dev` locally | 42 s (build + push + apply) |
-| `destroy.py dev` | 22 s — about 15 minutes when CloudFront is enabled |
-| Lambda cold start | **2.2 – 3.5 s** (1024 MB, 80.8 MB compressed image) |
-| Lambda warm | 356 ms observed, of which **2 ms** is Lambda; the rest is the round trip |
-| App Runner first request | 634 ms — no cold start, ever |
-| App Runner warm | 455 ms |
+|                          |                                                                          |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Merge on `main` → live   | **1 m 22 s**                                                             |
+| `deploy.py dev` locally  | 42 s (build + push + apply)                                              |
+| `destroy.py dev`         | 22 s — about 15 minutes when CloudFront is enabled                       |
+| Lambda cold start        | **2.2 – 3.5 s** (1024 MB, 80.8 MB compressed image)                      |
+| Lambda warm              | 356 ms observed, of which **2 ms** is Lambda; the rest is the round trip |
+| App Runner first request | 634 ms — no cold start, ever                                             |
+| App Runner warm          | 455 ms                                                                   |
 
 **Lambda or App Runner?** The same image runs on both; `compute.target` picks.
 
-| | Lambda | App Runner |
-| --- | --- | --- |
-| Idle cost | $0 | provisioned memory, billed continuously |
-| Cold start | 2.2 – 3.5 s | none |
-| Billing | per invocation-millisecond, **including time spent waiting** | memory always, CPU while serving |
-| Streaming setup | three settings in three places | nothing to configure |
+|                 | Lambda                                                       | App Runner                              |
+| --------------- | ------------------------------------------------------------ | --------------------------------------- |
+| Idle cost       | $0                                                           | provisioned memory, billed continuously |
+| Cold start      | 2.2 – 3.5 s                                                  | none                                    |
+| Billing         | per invocation-millisecond, **including time spent waiting** | memory always, CPU while serving        |
+| Streaming setup | three settings in three places                               | nothing to configure                    |
 
 That third row decides more than it looks. Lambda bills wall-clock, and a streaming
 endpoint holds its invocation open for the entire response: a request that streamed for
@@ -171,7 +170,7 @@ thirty seconds pays for thirty seconds of Lambda. For anything interactive and s
 Runner is often the cheaper answer as well as the faster one.
 
 **A CDN is a trade, not a free win.** Putting CloudFront in front made the static page
-twice as fast (498 ms → 223 ms) and made the first API call *slower* (442 ms → 4367 ms) —
+twice as fast (498 ms → 223 ms) and made the first API call _slower_ (442 ms → 4367 ms) —
 because static traffic no longer keeps the function warm.
 
 ## Four things that will bite you
@@ -183,13 +182,13 @@ Every one of these was hit while building this, and the fix is in the code.
 
 **2. buildx attestations.** Docker 28 attaches provenance and SBOM metadata by default,
 turning the push into a manifest index with an `unknown/unknown` entry. Lambda answers
-*"The image manifest, config or layer media type … is not supported"*. Build with
+_"The image manifest, config or layer media type … is not supported"_. Build with
 `--provenance=false --sbom=false`.
 
 **3. Streaming needs three settings aligned** — `AWS_LWA_INVOKE_MODE=response_stream` in
 the image, `invoke_mode = "RESPONSE_STREAM"` on the Function URL, and `compress = false`
 on the CloudFront behaviour. Miss any one and the response still arrives, still looks
-correct, and is delivered in one lump at the end. This is why `smoke.py` measures *when*
+correct, and is delivered in one lump at the end. This is why `smoke.py` measures _when_
 events arrive rather than whether they did, and why there is a test that runs it against a
 deliberately buffering server.
 
